@@ -22,3 +22,7 @@ Assistant (résumé non verbatim) : développement d'une première baseline vid�
 ## 2026-11-29 — Repositionnement R&D
 
 Décision du propriétaire (résumé) : assumer l'état de POC précoce, préserver l'objectif de visio japonaise cohérente, documenter la recherche et archiver les voies dépassées. En l'absence de production, main et develop doivent être égales en fin de livraison. Les modèles et architectures restent ouverts. Revue documentaire et du code ; aucune preuve de GPU, caméra, visio ou 360° produite pendant cette recherche. Voir RESEARCH.md et archive/README.md.
+
+## 2026-11-29 — Archives des essais et fondation réelle
+
+Décision du propriétaire (résumé) : placer les POC non alignés dans un répertoire d'archivage dédié, construire la structure d'architecture et d'infrastructure du premier POC et mettre en place les briques actuellement exploitables. Les deux POC photo et le suivi 2D sont archivés dans archive/experiments/ ; le client live devient socle modulaire, contrôle WebRTC sans IA et adaptateur Scope, télémétrie, file de frames et index de poses isolés, scripts et CI. Aucun moteur génératif, matériel physique ni 360° validé. main = develop à la livraison. Aucun achat ni frais de modèle engagés.

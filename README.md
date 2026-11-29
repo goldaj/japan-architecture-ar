@@ -1,27 +1,46 @@
 # Japan Architecture AR — laboratoire R&D
 
-**Statut : recherche exploratoire / POC précoce. Aucun produit en production.**
-Objectif à long terme : transformer en direct un environnement filmé en paysage urbain japonais crédible, conserver le monde généré lors des déplacements et des retours de caméra, puis révéler instantanément la réalité dans le même appel vidéo. La cohérence spatiale prime sur la fidélité exacte du bâti. La technologie finale n'est pas choisie.
+**Statut : socle d'un POC vidéo expérimental ; aucun produit en production ni transformation IA démontrée.**
 
-## État réel
-| Expérience | Code | Validation |
-|---|---|---|
-| A — caméra et calque 2D (`web/`) | Capture, surcouche écran, corrélation locale, export de métriques | Tests synthétiques du tracker ; pas de benchmark appareil ni de suivi 3D |
-| B — client vidéo WebRTC (`live/`) | Capture, adaptateur à Scope externe, sélection Japon/brut et fallback | Tests Node simulés ; aucun essai moteur GPU, caméra virtuelle, appel ou téléphone attesté |
-| Transformation IA du décor, mémoire spatiale, reconstruction | Non implémentées dans ce dépôt | Non démontrées |
-| Produit final mobile en visio | Non livré | Non démontré |
+Vision : transformer en direct un environnement filmé en paysage urbain japonais crédible, conserver le monde généré lors des déplacements et des retours de caméra, puis révéler instantanément la réalité dans le même appel vidéo. La cohérence spatiale prime sur la fidélité exacte du bâti. La technologie finale n'est pas choisie.
 
-Les essais A/B ne sont pas des versions commerciales, ni des MVP achevés. Scope est une dépendance candidate, pas une architecture imposée, et aucun poids de modèle n'est livré.
+## Lancer le socle actif
+Node.js >=22 et navigateur récent ; aucun package npm, GPU ou compte externe pour le contrôle local.
+```sh
+npm run doctor
+npm run check
+npm test
+npm start
+```
+Ouvrir http://127.0.0.1:8766/. Ouvrir la caméra ; sélectionner le contrôle WebRTC local (sans IA) ; connecter le moteur ; afficher sa sortie puis révéler le brut. Exporter les métriques JSON. Le contrôle utilise deux pairs WebRTC dans le navigateur, sans STUN/TURN configuré. Il valide des composants vidéo, pas l'illusion japonaise.
 
-## Essayer le code disponible
-- A : depuis la racine, `python -m http.server 8000`, ouvrir http://localhost:8000/web/ ; autoriser la caméra. Arrêter ce serveur avant de lancer Scope sur le même port. [Limites et protocole](docs/CAMERA_BASELINE.md).
-- B : Node 22+, `npm --prefix live start`, ouvrir http://127.0.0.1:8766/. Le flux IA exige un Scope compatible, déjà démarré sur 127.0.0.1:8000 avec un modèle V2V chargé. Ne pas confondre réception WebRTC, génération IA et cohérence. Voir [passation](docs/HANDOFF.md).
-- Tests locaux : `node --test tests/*.test.cjs`, `npm --prefix live run check`, `npm --prefix live test`. Ils n'activent ni caméra, ni GPU, ni API payante.
+Pour tester le candidat Scope, l'installer et charger un pipeline vidéo-to-vidéo séparément, sur le port local 8000 par défaut, puis sélectionner Scope et connecter explicitement le flux. Aucune installation ni génération automatique par notre code. Voir [infrastructure](infra/README.md), [passation](docs/HANDOFF.md) et [protocole](docs/EXPERIMENTS.md).
+
+## Ce qui existe
+| Composant | État |
+|---|---|
+| Capture, caméra avant/arrière si disponible, résolution/cadence demandées, affichage sans étirement | Implémenté |
+| Transport de contrôle WebRTC local, sélecteur de moteur, retour brut, fallback et arrêt | Implémenté, tests automatisés ; appareils physiques à valider |
+| Télémétrie de callbacks, RTP, délai local demande→dessin brut et export JSON | Implémentée ; pas mesure capteur→écran |
+| Adaptateur Scope WebRTC V2V | Implémenté selon contrat documentaire ; moteur/poids/GPU non validés |
+| File dernier frame et index de références par pose | Modules réutilisables testés isolément, pas intégrés à une vraie perception/mémoire générative |
+| Segmentation, estimation de pose/3D, transformation générative et persistance du monde | À démontrer |
+| Visio OBS et utilisation mobile en déplacement | À valider en vrai appel |
+
+## Organisation
+```text
+live/       socle exécutable, serveur, client, moteurs, core et tests
+infra/      lancement, diagnostic, smoke test navigateur et configuration
+docs/       vision, architecture, backlog et recherche sourcée
+archive/    trois expériences écartées, code et tests historiques
+.github/    CI du socle actif
+```
+Les [archives](archive/README.md) ne font pas partie du runtime ni des dépendances actives : ancien calque/suivi 2D, éditeur photo procédural/Lens, édition IA photo.
 
 ## Documentation active
-- [Vision et critères produit](docs/PRODUCT.md) · [décision LIVE-ONLY](docs/ADR_0002_LIVE_ONLY.md) · [architecture actuelle et hypothèses](docs/ARCHITECTURE.md).
-- [Recherche et méthode](docs/RESEARCH.md) · [moteurs vidéo](docs/RESEARCH_LIVE.md) · [mémoire spatiale et perception](docs/research/SPATIAL_MEMORY.md) · [registre des candidats](docs/research/TECHNOLOGY_REGISTER.md).
-- [Protocoles reproductibles](docs/EXPERIMENTS.md) · [journal des résultats](docs/research/RESULTS.md) · [roadmap](docs/ROADMAP.md) · [backlog](docs/TASKS.md).
-- [Consignes agents](AGENTS.md) · [coordination Git](docs/COORDINATION_CODEX.md) · [historique partiel](docs/CHATGPT_PROJECT_HISTORY.md) · [archives](docs/archive/README.md).
+- [Vision](docs/PRODUCT.md) · [contrat live-only](docs/ADR_0002_LIVE_ONLY.md) · [architecture](docs/ARCHITECTURE.md) · [fondation et intégration future](docs/POC_FOUNDATION.md).
+- [Recherche](docs/RESEARCH.md) · [moteurs vidéo](docs/RESEARCH_LIVE.md) · [mémoire spatiale](docs/research/SPATIAL_MEMORY.md) · [registre](docs/research/TECHNOLOGY_REGISTER.md).
+- [Expériences](docs/EXPERIMENTS.md) · [résultats](docs/research/RESULTS.md) · [roadmap](docs/ROADMAP.md) · [backlog](docs/TASKS.md).
+- [Consignes agents](AGENTS.md) · [coordination Git](docs/COORDINATION_CODEX.md) · [historique partiel](docs/CHATGPT_PROJECT_HISTORY.md).
 
-Pas d'enregistrement de vidéo par notre code ; l'expérience B transmet le flux à Scope après action explicite. Pour toute expérience avec un tiers, vérifier consentement, confidentialité et licences. Ne jamais présenter le flux transformé comme preuve authentique d'un lieu.
+L'application ne sauvegarde pas les images. Scope reçoit la vidéo uniquement après connexion explicite ; ses règles de rétention, sa configuration ICE et les droits des modèles doivent être vérifiés. Ne jamais présenter le flux transformé comme preuve authentique d'un lieu.

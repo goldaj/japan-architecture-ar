@@ -4,8 +4,8 @@ Aucun jalon commercial. Les phases peuvent être parallélisées si cela réduit
 
 | Phase | Sortie vérifiable | État au 2026-11-29 |
 |---|---|---|
-| R0 / P0 | Cadrage cohérent, revue de candidats, registre, protocoles, archives | Cette passe documentaire |
-| R1 / P0 | E0 contrôles locaux + validation compatibilité API / licences / matériel / budget | Code A/B présent, réel à faire |
+| R0 / P0 | Cadrage, revue, registre, protocoles et archives des POC non alignés | Documenté |
+| R1 / P0 | Socle modulaire F0 + E0 sur appareils, compatibilité API / licences / matériel / budget | Fondation implémentée ; tests automatisés ; validation appareils à faire |
 | R2 / P0 | E1 véritable V2V caméra et mesures ; comparer V1/V4 selon ressources | Bloqué par absence de moteur et de mesures attestés |
 | R3 / P0 | E2 persistance 360° et revisites multiples, comparateur | Non démarré |
 | R4 / P1 | E4 guides et mémoire spatiale si R3 échoue ; ablations | Conditionnel |

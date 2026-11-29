@@ -1,7 +1,7 @@
 # Programme de recherche — 2026-11-29
 
 ## Question scientifique
-Peut-on éditer une rue filmée en direct de façon crédible, tout en conservant un monde japonais reconnaissable après mouvement, occultation et revisite, dans un budget de latence de visio ? L'IA n'est pas un but en soi ; le résultat et sa persistance priment. Les deux POC actuels sont des sondes techniques et non des preuves de faisabilité.
+Peut-on éditer une rue filmée en direct de façon crédible, tout en conservant un monde japonais reconnaissable après mouvement, occultation et revisite, dans un budget de latence de visio ? L'IA n'est pas un but en soi ; le résultat et sa persistance priment. Le socle actif est un harnais vidéo modulaire et un adaptateur Scope non validé. Les trois POC écartés sont archivés. Le contrôle WebRTC sans IA fournit une référence de transport, pas une preuve de faisabilité.
 
 ## Étude documentaire réalisée
 Revue ciblée de publications 2021–2026 (ICLR, CVPR, ICML, prépublications arXiv) et de documentation primaire des projets/SDK. Dernière recherche : 2026-11-29. Aucune installation, inférence, location GPU ou mesure réelle n'a été effectuée pendant cette passe. Les chiffres ci-dessous et dans les fiches sont ceux rapportés par leurs auteurs, pas des benchmarks comparables ou locaux. Les licences et versions mouvantes doivent être épinglées avant exécution.
@@ -12,7 +12,7 @@ Revue ciblée de publications 2021–2026 (ICLR, CVPR, ICML, prépublications ar
 - [Protocoles](EXPERIMENTS.md) et [journal des résultats](research/RESULTS.md).
 
 ## Hypothèses concurrentes
-A0 : overlay fixe / corrélation locale (contrôle faible ; ne peut prétendre résoudre le produit).
+A0 : overlay fixe / corrélation locale, ancien contrôle faible archivé ; ne peut résoudre le produit. B0 : contrôle WebRTC local actif, sans transformation, pour isoler coût et fonctionnement du transport.
 A1 : V2V causal sans carte explicite ; étudier si la mémoire temporelle du moteur suffit.
 A2 : V2V causal + guides profondeur/masks/flow + références ; comparer sur même scène et même moteur.
 A3 : V2V + mémoire explicite de scène indexée par pose et relocalisation ; nécessaire seulement si elle apporte un bénéfice démontré au retour.

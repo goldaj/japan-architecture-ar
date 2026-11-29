@@ -25,7 +25,7 @@ export class SceneMemory{
   while(this.entries.size>this.capacity)this.entries.delete(this.entries.keys().next().value);
   return true;
  }
- query(input,{radiusM=2,maxAngleDeg=35,limit=3}={}){
+ query(input,{radiusM=2,maxAngleDeg=35,limit=Math.min(3,this.capacity)}={}){
   const p=pose(input);
   if(!Number.isFinite(radiusM)||radiusM<=0||!Number.isFinite(maxAngleDeg)||maxAngleDeg<=0||maxAngleDeg>180||!Number.isInteger(limit)||limit<1||limit>this.capacity)throw new RangeError("Seuils de recherche invalides.");
   if(p.confidence<this.minConfidence||p.coordinateFrame!==this.coordinateFrame)return [];

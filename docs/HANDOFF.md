@@ -1,12 +1,13 @@
 # Passation active (2026-11-29)
 
-Projet exploratoire, aucun produit livré. Commencer par README, PRODUCT, ADR-0002, RESEARCH, ROADMAP, TASKS et EXPERIMENTS. Les anciens guides de photo et de Lens Studio sont archivés et ne commandent pas les travaux.
+Projet exploratoire, aucun produit livré. Commencer par README, PRODUCT, ADR-0002, ARCHITECTURE, POC_FOUNDATION, RESEARCH, ROADMAP, TASKS et EXPERIMENTS. Les anciens POC photo et le banc 2D sont dans archive/experiments/ ; ne pas les réintroduire au runtime.
 
-## Code et reproduction
-- A : `python -m http.server 8000` puis http://localhost:8000/web/ ; caméra et overlay seulement. Stopper le serveur avant Scope. `node --test tests/*.test.cjs`.
-- B : `npm --prefix live run check`, `npm --prefix live test`, `npm --prefix live start` (Node 22), http://127.0.0.1:8766/. Scope compatible à installer séparément, port 8000 local, pipeline **V2V** chargé. Vérifier d'abord sortie dans son UI officielle et contrat de signalisation de la version épinglée. Le client ne possède aucun modèle.
-- Lancer E0, puis E1, puis E2. Comparer SANA-Streaming si accès compatible ; vérifier licences/VRAM/budget avant installation. Si E2 échoue, tester l'hypothèse de cache spatial minimal, puis comparer perception/SLAM. Ne pas confondre promesse de FPS, test mock, caméra réelle et vrai appel.
-- Pas de vrai Scope, GPU, caméra, téléphone ou OBS testé durant la revue documentaire. Ne pas engager de dépenses. Enregistrer toute mesure/échec dans research/RESULTS.md.
+## Reproduire le socle
+Node 22+, depuis racine : npm run doctor, npm run check, npm test, npm start ; http://127.0.0.1:8766/. Ouvrir caméra, choisir le contrôle WebRTC local, connecter, afficher sortie, révéler brut, exporter JSON et arrêter. Aucun GPU ni API nécessaire. Voir infra/README.md pour le smoke navigateur à caméra synthétique, les ports configurables, la sécurité et le diagnostic Scope.
+- Lancer E0 sur appareils physiques. La CI ne remplace pas ces tests. Le contrôle ne transforme pas le décor.
+- Scope : installation et modèles séparés, vérifier licence/version/matériel, charger pipeline **V2V** dans son UI officielle et tester d'abord celle-ci ; puis connecter via sélecteur de moteur. `npm run doctor -- --probe-scope` vérifie uniquement accessibilité des endpoints. Aucun poids livré.
+- Comparer SANA-Streaming selon accès et budget. E1 vrai flux et mesures, E2 revisites, E3 visio/mobile. Si E2 échoue, tester perception/mémoire (E4) avec les modules de fondation sans inventer de poses. Ne pas transformer une promesse de FPS, une frame reçue ou une CI en succès produit.
+- Pas de vrai Scope, GPU, caméra physique, téléphone ou OBS testé durant ces travaux. Ne pas engager de dépenses. Enregistrer toute mesure et échec dans research/RESULTS.md.
 
 ## Collaboration
-Voir COORDINATION_CODEX.md et archives. main/develop doivent rester identiques en fin de livraison tant qu'aucune prod n'existe ; ne pas fusionner les anciennes branches photo. Le dépôt contient les décisions résumées, pas une transcription intégrale de ChatGPT.
+COORDINATION_CODEX.md, AGENTS.md et archives. main/develop identiques à chaque livraison tant qu'aucune prod n'existe ; ne pas fusionner anciennes branches photo. Le dépôt contient des décisions résumées, pas une transcription intégrale de ChatGPT.

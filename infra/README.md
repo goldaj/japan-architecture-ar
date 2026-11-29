@@ -26,7 +26,7 @@ python -m pip install -r infra/requirements-browser.txt
 python -m playwright install chromium
 npm run test:browser
 ```
-Le smoke test démarre un serveur sur un port local libre, utilise Chromium avec une caméra synthétique, teste le vrai transport WebRTC local, le retour brut, l'export et l'arrêt. Il ne valide ni matériel réel, ni Scope, ni IA. Linux CI : Playwright et Chromium installés dans un job dédié. Si Chromium système déjà installé, définir PLAYWRIGHT_CHROMIUM_EXECUTABLE au chemin de l'exécutable pour éviter un téléchargement local.
+Le smoke test démarre un serveur sur un port local libre, utilise Chromium avec une caméra synthétique, teste le vrai transport WebRTC local, le retour brut, l'export et l'arrêt. Il ne valide ni matériel réel, ni Scope, ni IA. Linux CI : runner Ubuntu 24.04 épinglé pour compatibilité Playwright, Chromium installé dans un job dédié. Si Chromium système déjà installé, définir PLAYWRIGHT_CHROMIUM_EXECUTABLE au chemin de l'exécutable pour éviter un téléchargement local.
 
 ## Intégration future
 Adaptateur moteur via live/core/engines.mjs ; contrat et points d'extension dans docs/ARCHITECTURE.md et docs/POC_FOUNDATION.md. Avant tout GPU externe : épingler versions et licences, confirmer budget, droits et traitement des médias. Les scripts ne téléchargent pas de modèle, n'envoient pas de flux spontanément et ne lancent pas de service distant.

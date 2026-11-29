@@ -1,28 +1,44 @@
-# Architecture : code présent et architectures candidates
+# Architecture du premier POC : socle actif et extensions
 
-## Existant (aucune validation de bout en bout)
-A : caméra navigateur → canvas 2D → corrélation de bloc local → calque écran ; capture brute sélectionnable. Aucun IA/SLAM/détection sémantique. Voir CAMERA_BASELINE.md.
+## Runtime implémenté
 
-B : caméra navigateur → WebRTC → Scope installé séparément, pipeline V2V à charger → flux reçu → sélection Japon/réalité → canvas → OBS Virtual Camera (à vérifier) → visio PC (à vérifier).
-- live/server.mjs : serveur local Node et proxy de signalisation vers 127.0.0.1:8000. La vidéo circule par WebRTC, pas par ce proxy ; pas d'enregistrement de frames par notre serveur.
-- live/scope-bridge.mjs : construction offre/ICE, prompt et réception de MediaStream. Contrat API non validé contre un vrai serveur épinglé.
-- live/stage-state.mjs : choix du brut, activation de l'effet, détection de dernière frame reçue périmée (1 500 ms par défaut ; pas mesure de latence).
-- live/app.mjs : capture, arrêt explicite caméra/moteur, rendu canvas et commandes, reconnexion après arrêt distant. Les callbacks vidéo attestent la présentation d'images, pas leur caractère généré ni leur fraîcheur par rapport à la source. Une vidéo passthrough/figée réencodée peut tromper un compteur : benchmark E1 indispensable.
-- tests : logique et serveur simulé ; pas de GPU/caméra/OBS. Le moteur, ses poids et licences sont externes.
-
-## Architecture de recherche, PAS implémentée ni retenue
-Comparer les hypothèses A0-A5 du registre. Frontière commune envisagée : 
 ```text
-caméra horodatée / éventuellement IMU + intrinsics
-  ├─ branche brute (toujours disponible pour reveal)
-  └─ [perception/pose/depth/masks facultatives] → moteur V2V
-       ↕ [mémoire du monde facultative : repères, keyframes, objets]
-       → sortie horodatée et statut de validité
-sélecteur indépendant du moteur → transport/caméra virtuelle → visio
+Capture navigateur (MediaStream ; choix caméra/résolution/cadence)
+    ├── Vidéo originale indépendante ───────────────────┐
+    └── Registre moteurs → adaptateur choisi → vidéo out ┤
+          ├── Contrôle WebRTC local, sans IA              │
+          └── Scope V2V externe (candidat)                │
+                                                         ▼
+    StageState (fraîcheur, reveal, fallback) → Canvas sans étirement
+                                                         │
+                                               OBS → visio [à tester]
+    Telemetry ← callbacks raw/out, dessins, getStats, reveal local
+                    → export JSON sans média
 ```
-Proposition : séparer observation réelle (pose, géométrie) et identité du monde généré, associer références stylisées à des points de vue vérifiés ; reprojeter seulement si visibilité/confiance suffisantes. Éviter de contaminer la carte avec des hallucinations. Gestion d'occlusions et objets mobiles indépendante. Abandonner si le coût d'inférence ou la dérive dépasse le gain mesuré.
 
-Contrats candidats (à stabiliser lors des spikes) : frame source avec timestamp monotone et id ; résultat avec id source associé, latence, dimensions, état ; pose SE(3), intrinsics, confiance, référentiel ; mémoire de scène bornée avec id/session, clé spatiale, références et expiration. Queue limitée (dernier frame utile), pas de rattrapage infini. Réinitialisation explicite si relocalisation fausse ; aucune persistance après fin de session sans décision.
+- **Serveur** : live/server.mjs, Node loopback, liste statique explicite, contrôle Host/Origin, routes proxy Scope de signalisation/lecture statut seulement ; aucun endpoint de chargement modèle ou de téléchargement, aucun enregistrement des frames. La vidéo circule par WebRTC, pas via proxy HTTP. Configuration ports validée dans live/config.mjs.
+- **Capture et sélection** : live/app.mjs ; permission au clic, options caméra, annulation des demandes tardives, pistes stoppées et événements anciens ignorés. Canvas préserve ratio. live/stage-state.mjs conserve l'original disponible indépendamment du moteur, et refuse la sortie si dernière frame trop ancienne (1 500 ms par défaut). Ce seuil n'est pas un SLA.
+- **Moteurs** : live/core/engines.mjs, contrôle de transport local par deux RTCPeerConnection sans STUN/TURN configuré ; ScopeBridge isolé. Le premier ne modifie aucun décor. Le second suit le contrat [Scope WebRTC](https://github.com/daydreamlive/scope/blob/main/docs/api/sendreceive.md) vérifié documentairement, sans preuve de compatibilité réelle. Scope peut fournir ses propres ICE (STUN/TURN) ; boucle locale HTTP ≠ garantie du trajet média. Le stop ferme le client, pas garantie de fin de calcul d'un service externe.
+- **Télémétrie** : live/core/telemetry.mjs ; fenêtres de 1 800 intervalles, p50/p95/p99, compteurs de callbacks de présentation et RTC inbound vidéo filtrés ; temps demande→dessin brut uniquement si sortie visible. Un callback n'atteste pas l'image unique générée ni la latence capteur ; pas de mesure photon→photon. Pas de prompt, IP, deviceId ou image dans l'export.
+- **Infrastructure** : scripts npm racine, doctor matériel, healthz liveness, CI Node + test Chromium à caméra synthétique. Le vrai moteur, les poids, OBS, téléphone et appel restent externes.
+- Ancien A0 2D et photo déplacés dans archive/ ; aucun import runtime.
 
-## Limites / décisions ouvertes
-Pas de choix final de moteur. Le proxy est local et non prévu pour une exposition Internet. Le budget, les droits des modèles, l'accès GPU et les règles de transport sont à valider avant essai distant. Une webcam virtuelle desktop ne fournit pas une caméra virtuelle générique Android/iOS. Piste mobile : capture smartphone→PC via WebRTC sécurisé→OBS→appel PC, puis appel natif/web dédié si nécessaire. Pour une intégration dans une app tierce, vérifier ses propres interfaces. Aucun OS, fournisseur ou pipeline n'est promis.
+## Modules de fondation réutilisables, non branchés à une vraie IA
+- live/core/frame-mailbox.mjs : contrat de frames horodatées et identifiées par session, buffer dernier frame utile, rejet hors ordre, libération de payload remplacé/reset. Conçu pour un futur worker V2V/perception local ; ne pas prétendre contrôler les queues internes de Scope.
+- live/core/scene-memory.mjs : index borné de références opaques, poses métriques validées (position + quaternion + repère + confiance), recherche de vues proches et reset. Ne calcule aucune pose, n'extrait aucun descripteur visuel, n'associe pas d'objets et ne stocke aucune image. Utiliser uniquement avec perception attestée ; pas de pose inventée.
+- live/core/geometry.mjs : rectangle de composition respectant le rapport d'aspect.
+
+## Extension cible hypothétique (non implémentée)
+```text
+camera + temps monotone / intrinsics / IMU facultatifs
+  ├─ branche brute (toujours disponible)
+  └─ [mailbox] → [perception: pose, profondeur, masques, confiance]
+                    → moteur V2V causal → sortie + id/timestamp source
+                         ↕ [mémoire: références générées liées aux poses]
+            → sélecteur / rendu → transport de visio
+```
+
+L'architecture ne présuppose ni une reconstruction dense ni une mémoire 3D. Comparer A1–A5 ; associer observation réelle (pose, géométrie) et identité du monde généré, reprojeter seulement si visibilité et confiance suffisantes. Éviter la contamination de carte par des hallucinations. Préserver les personnes et traiter dynamiques/occlusions. La mémoire n'est activée qu'après problème E2 démontré et ablation E4. Voir docs/POC_FOUNDATION.md pour le contrat de branchement.
+
+## Inconnues et limites
+Pas de choix final de moteur. HTTP loopback uniquement ; ne pas ouvrir sur Internet. Budget, droits des modèles, GPU, TLS/auth/TURN et politique médias à vérifier avant cloud ou mobile réseau. Caméra virtuelle OBS desktop n'est pas une caméra virtuelle générique Android/iOS. D'abord PC, puis source téléphone vers PC, puis appel mobile réel si possible. Aucun OS/fournisseur promis.

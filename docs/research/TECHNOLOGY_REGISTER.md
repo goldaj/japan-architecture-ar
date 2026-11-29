@@ -4,8 +4,8 @@ Priorité de **recherche** (P0 immédiat, P1 conditionnel, P2 veille). Maturité
 
 | ID | Candidat | Rôle | Preuve | Priorité | Risque / porte |
 |---|---|---|---|---|---|
-| A0 | web/ corrélation de bloc | Contrôle capture/suivi | L/M | P0 | Pas géométrie ou IA ; mesurer appareil |
-| B0 | live/ WebRTC | Harnais de transport | L/M | P0 | Version API, déconnexion, faux passthrough ; E0/E1 |
+| A0 | archive/experiments/tracking-2d | Ancien contrôle calque/suivi | L/M | Archivé | Pas géométrie ni IA ; hors runtime |
+| B0 | live/ local-control et Scope | Harnais de transport modulaire | L/M | P0 | Contrôle local sans IA ; Scope version API et vrai V2V à valider |
 | V1 | Scope + StreamDiffusionV2 1.3B | V2V direct | D/C | P0 | >=24 Go annoncés Scope, licence, E1 |
 | V2 | StreamV2V | Comparateur mémoire temporelle | D/C | P1 | 20 FPS A100 papier, boucle inconnue |
 | V3 | VACE causal | Guides structure/référence | D/C | P1 | Surcoût latence, ablation E2/E4 |
@@ -32,7 +32,7 @@ Priorité de **recherche** (P0 immédiat, P1 conditionnel, P2 veille). Maturité
 ## Matrice de décision qualitative (hypothèses, pas notes de performance)
 | Voie | Compatibilité caméra | Persistance spatiale attendue | Coût/complexité | Décision |
 |---|---|---|---|---|
-| A0 calque 2D | Déjà prévue | Très faible | Faible | Contrôle, jamais produit |
+| A0 calque 2D | Ancien banc | Très faible | Faible | Archivé, jamais produit |
 | A1 V2V direct | Démontrée par tiers pour certains moteurs | Inconnue aux revisites | GPU, intégration | Tester d'abord V1/V4 |
 | A2 V2V + guides | Candidat, API à vérifier | Potentiel supérieur, non démontré | GPU et perception | Tester après E1/E2 |
 | A3 V2V + mémoire spatiale | À concevoir | Cible forte, à falsifier | Élevée | Conditionnel à échec E2 |
