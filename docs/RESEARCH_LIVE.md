@@ -1,42 +1,35 @@
-# Recherche technique ciblée — 2026-10-26
+# Étude approfondie : vidéo générative et distribution — 2026-11-29
 
-## Daydream Scope (première intégration à vérifier)
-GitHub : https://github.com/daydreamlive/scope
-Documentation officielle WebRTC entrée/sortie : https://github.com/daydreamlive/scope/blob/main/docs/api/sendreceive.md
-- Système open source/bêta pour pipelines vidéo génératifs interactifs.
-- Webcam envoyée par WebRTC, flux transformé reçu par WebRTC; exemples API : `/api/v1/webrtc/ice-servers`, `/api/v1/webrtc/offer` POST, `/api/v1/webrtc/offer/{sessionId}` PATCH pour ICE.
-- Pipelines vidéo/contrôle : StreamDiffusionV2, LongLive, MemFlow, RewardForcing, VACE.
-- Systèmes locaux annoncés : NVIDIA **>=24 Go VRAM**, Windows/Linux; base recommandée 3090/4090/5090; GPU distant (Runpod etc.) proposé.
-- Il faut lancer Scope et charger un modèle, ce repo Git **n'installe aucun de ces poids**.
-- **Il faut valider** CORS/WebRTC/compatibilité API, redimensionnement, cas réel sur notre machine.
-- Le premier proxy de signalisation de ce dépôt vise seulement le Scope sur localhost:8000; WebRTC transporte lui-même la vidéo.
+Statut : **revue documentaire**, aucun benchmark local. Les chiffres des auteurs ont des périmètres différents : FPS du cœur réseau, sortie vidéo, premier frame, traitement d'un fichier et latence caméra→visio ne sont pas interchangeables.
 
-## StreamV2V (référence principale de cohérence)
-Code https://github.com/Jeff-LiangF/streamv2v
-Papier ICLR 2025 : https://proceedings.iclr.cc/paper_files/paper/2025/hash/7280f65ed571b7b28321f2c7cf4c60c8-Abstract-Conference.html
-- Feature-bank/attention rétrospective pour cohérence temporelle.
-- Article : environ **20 FPS sur A100**, démonstration **RTX 4090**. Les résultats ne permettent pas d'inférer FPS sur 3060 12 Go.
-- Mémoire courte ne garantit **pas** qu'une façade cachée pendant plusieurs secondes reste identique au retour après rotation.
+## V1 — Scope + StreamDiffusionV2 (premier essai, pas choix final)
+Sources : [Scope](https://github.com/daydreamlive/scope), [guide WebRTC V2V](https://github.com/daydreamlive/scope/blob/main/docs/api/sendreceive.md), [usage StreamDiffusionV2](https://github.com/daydreamlive/scope/blob/main/src/scope/core/pipelines/streamdiffusionv2/docs/usage.md), [article StreamDiffusionV2, 2025](https://arxiv.org/abs/2511.07399).
+Scope orchestre plusieurs modèles et expose un client temps réel ; l'adaptateur B correspond à cette famille. La variante 1,3B de StreamDiffusionV2 repose sur Wan2.1 ; vérifier la compatibilité modèle/API exacte et distinguer les pipelines passthrough et V2V. Les prérequis publiés de Scope indiquent >=24 Go VRAM NVIDIA, Windows/Linux (voir aussi [README de l'autre dépôt/organisation](https://github.com/wavespace-ai/daydream-scope)). Le papier StreamDiffusionV2 annonce ~64,5 FPS avec le modèle 1,3B sur **quatre H100**, premier frame <0,5 s dans son protocole ; cela ne prédit rien pour une 3060, une 3090 ni le délai jusqu'à la visio. Tester d'abord l'UI officielle, puis notre client à une version épinglée. Les autres backends LongLive, MemFlow, RewardForcing et Krea existent dans la documentation ; ne pas supposer que leur conditionnement V2V, mémoire et coût sont identiques. Krea 14B demande davantage de VRAM et sa doc signale des défauts de V2V ordinaire : [usage Krea](https://github.com/daydreamlive/scope/blob/main/src/scope/core/pipelines/krea_realtime_video/docs/usage.md).
 
-## StreamDiffusion (baseline plus légère, sans conclusion GPU)
-Code : https://github.com/daydreamlive/StreamDiffusion
-Paper ICCV 2025 : https://openaccess.thecvf.com/content/ICCV2025/html/Kodaira_StreamDiffusion_A_Pipeline-level_Solution_for_Real-Time_Interactive_Generation_ICCV_2025_paper.html
-- Pipeline de diffusion optimisé interactif avec modules StreamV2V/TemporalNet selon versions; configuration légère **à benchmarker**, pas de promesse de VRAM ou résultat japonais crédible.
-- Un traitement par frame non contraint ou trop stylisé ne suffit pas pour la persistance.
+**Licence : point bloquant avant diffusion commerciale.** Le README Scope consulté décrit une alpha CC BY-NC-SA 4.0, tandis que la [fiche Hugging Face](https://huggingface.co/daydreamlive/scope) affiche Apache-2.0. Ne pas généraliser cette dernière à l'ensemble du code/poids. Vérifier le fichier de licence du commit retenu, dépendances, checkpoints, et obtenir les droits nécessaires. Notre code MIT n'annule aucune restriction tierce.
 
-## OBS Virtual Camera (livraison aux outils de visio PC)
-Guide officiel : https://obsproject.com/kb/virtual-camera-guide
-- Capture scène/sortie vidéo dans OBS, puis « Start Virtual Camera »; les applications de visio pouvant sélectionner une webcam utilisent OBS Virtual Camera.
-- Le POC live propose un Canvas fullscreen capturable par OBS. Ce chemin n'a pas été essayé ici.
-- Pour le cas mobile, il faudra vérifier l'acheminement caméra smartphone -> GPU -> application visio et sa latence; aucune compatibilité native Instagram revendiquée.
+## V2 — StreamV2V (ICLR 2025)
+[Article officiel](https://proceedings.iclr.cc/paper_files/paper/2025/hash/7280f65ed571b7b28321f2c7cf4c60c8-Abstract-Conference.html), [code](https://github.com/Jeff-LiangF/streamv2v).
+Banque compacte de caractéristiques anciennes et fusion avec les nouvelles images : bon candidat de comparaison pour la stabilité de style. Les auteurs annoncent 20 FPS sur A100. L'adressage par similarité temporelle n'est pas une carte spatiale ; aucune garantie de retrouver une façade exacte sortie du champ. Vérifier code/poids et matériel réellement requis. Test A1 vs V1 en gardant source et résolution identiques si possible.
 
-## Plateforme sociale
-Annonce fermeture Meta Spark tiers au 14 janvier 2025 : https://www.reuters.com/technology/meta-shut-augmented-reality-studio-used-by-third-party-creators-2024-08-27/
-Instagram n'est donc pas une dépendance; une caméra virtuelle indépendante évite d'enfermer le système dans un service fermé.
+## V3 — VACE causal dans Scope (2026)
+[Prépublication](https://arxiv.org/abs/2602.14381). Contrôle structurel, inpainting et références adaptés à une diffusion autoregressive avec blocs fixes. Les auteurs rapportent un surcoût de latence de 20–30 % pour certains contrôles ; fidélité référence→vidéo dégradée par rapport au VACE batch. Hypothèse A2 : profondeur ou flow et références issues du monde déjà généré pourraient stabiliser l'architecture. Faire ablation sans guide, guide seul, références seules, puis combinaison ; ne pas ajouter tous les modules à la fois.
 
-## Questions de recherche immédiates
-- Quelle VRAM/latence/taux de frames produit réellement Scope sur 3090/4090 (ou cloud) avec entrée caméra mobile?
-- Le contrôle vidéo VACE conserve-t-il mieux toitures/arbres que StreamV2V feature-bank à mouvement rapide?
-- En retour d'une rotation, la mémoire courte reconstruit-elle la même scène? Si non, quelle mémoire spatiale ajoute la plus petite amélioration mesurable?
-- Une RTX 3060 12 Go peut-elle faire tourner un pipeline StreamDiffusion allégé, et avec quels compromis? **Test requis.**
-- Comment connecter et maintenir une caméra smartphone mobile vers un appel visio existant sans vidéo préenregistrée?
+## V4 — SANA-Streaming (2026) : alternative prioritaire
+[Projet NVIDIA/MIT](https://nvlabs.github.io/Sana/Streaming/) · [documentation d'inférence](https://nvlabs.github.io/Sana/docs/sana_streaming/).
+Modèle d'édition V2V 2B causal, état compact longue durée et traitement par chunks. Le projet revendique 24 FPS de bout en bout à 1280×704 sur RTX 5090 (58 FPS pour le DiT seul) avec optimisations spécifiques. Le script public décrit un modèle BF16, mode `long_streaming` sur MP4 (969 frames par défaut, 4 étapes), et un modèle bidirectionnel court qui ne convient pas au direct. Ne pas supposer que le script BF16 reproduit la performance optimisée, accepte une webcam sans modification ou respecte 300 ms de délai. Reproduire d'abord l'exemple fourni puis adapter seulement si les entrées/sorties peuvent être consommées progressivement et si les licences des poids/données sont compatibles. Le temps par chunk, le délai de remplissage et l'encodage VAE sont des risques.
+
+## V5 — LiveEdit (ECCV 2026)
+[Article](https://arxiv.org/abs/2606.26740) · [code](https://github.com/cp-cp/LiveEdit).
+Éditeur causal distillé, préservation de régions non éditées et cache de masques. Débit de 12,66 FPS annoncé dans le papier (configuration à vérifier avant comparaison). Code d'inférence et poids annoncés ; mode longue vidéo ajouté en août. Intérêt : protéger le premier plan/personnes tout en modifiant le décor ; pas de preuve de revisite 360°. Tester la qualité des transformations architecturales globales et la possibilité d'un adaptateur live.
+
+## V6 — JoyAI-Video-Edit (août 2026)
+[Article](https://arxiv.org/abs/2608.03974) · [code annoncé](https://github.com/jd-opensource/JoyAI-Video-Edit). Modèle 16B, édition causale ouverte ; ~30 FPS en 720p sur un B200 selon les auteurs. Candidat de référence qualité/performance haut de gamme, pas d'achat matériel justifié. Vérifier disponibilité réelle, licence, VRAM, exigences CUDA, possibilité de flux et budget avant test.
+
+## V7 — LiveVAE (25 novembre 2026)
+[Prépublication](https://arxiv.org/abs/2611.34912). Cible les encodeurs/décodeurs VAE causaux, partie souvent oubliée de la latence ; accélérations annoncées sur MiniMax-H3, non transposables directement. Code/poids annoncés à venir : veille, pas dépendance. Si le profilage E1 montre une saturation VAE, reconsidérer après publication effective et compatibilité.
+
+## Distribution et délais
+[OBS Virtual Camera](https://obsproject.com/kb/virtual-camera-guide) est le chemin PC à vérifier (capture canvas, même appel, micro audio indépendant). [Statistiques WebRTC](https://www.w3.org/TR/webrtc-stats/) : distinguer framesDecoded/framesDropped, jitterBufferDelay / jitterBufferEmittedCount, freezes, RTT ; le compteur de rendu écran ne mesure pas l'inférence. Mesurer caméra→sortie locale par signal visible synchronisé, puis sortie→correspondant séparément ; instrumenter capture, encodage, réseau, queue, VAE, denoising, décodage et composition. Protéger la branche brute du GPU et des queues. Ne pas exposer le proxy local ni un Scope sans auth à Internet ; contrôler TLS, TURN, limites de stockage, rétention et coût avant un cloud. Le reveal n'arrête pas nécessairement l'inférence ; arrêter explicitement le moteur si coût ou confidentialité l'exigent.
+
+Piste mobile progressive : téléphone capturé via client de confiance (permissions, horodatage, orientation) → moteur PC local → caméra virtuelle desktop → appel PC. Puis tester un appel depuis téléphone via client WebRTC intégré ou SDK autorisant une source vidéo personnalisée. [Camera2](https://developer.android.com/reference/android/hardware/camera2/CameraDevice) donne accès aux surfaces caméra de **notre** application, pas une garantie d'injection dans Discord/Meet Android. Tester iOS/Android et SDK ciblé avant promesse. Aucun choix de Snapchat/Instagram ni de plateforme imposé.

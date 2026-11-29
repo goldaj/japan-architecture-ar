@@ -1,22 +1,16 @@
-# Roadmap uniquement « faux Japon en visioconférence live »
+# Roadmap R&D à portes de validation
 
-| Phase | Livrable vérifiable | État |
+Aucun jalon commercial. Les phases peuvent être parallélisées si cela réduit l'incertitude, mais elles ne sont pas validées sans preuve. Autorité produit : ADR-0002.
+
+| Phase | Sortie vérifiable | État au 2026-11-29 |
 |---|---|---|
-| L0 | Architecture événement live, choix de moteurs et critères de persistance | Spécification en cours |
-| L1 | Capture caméra en streaming WebRTC, Scope reçu, bascule réalité sans rechargement | **Code frontend/backend présent; IA sur matériel réel non testée** |
-| L2 | Moteur vidéo génératif effectivement produit en continu; prompt japonais | À valider sur GPU >=24 Go ou alternative |
-| L3 | Maintien identité générée en tournant 90/180/360°; comparer modèles/mémoire | Pas démarré |
-| L4 | Afficher flux dans OBS Virtual Camera et appeler une personne sans couper la visio | Pas démarré |
-| L5 | Caméra smartphone mobile, transport réseau, marche; latence et dégradation | Pas démarré |
-| L6 | Optimiser le pipeline matériel/qualité/coûts; choisir distribution finale | Pas démarré |
+| R0 / P0 | Cadrage cohérent, revue de candidats, registre, protocoles, archives | Cette passe documentaire |
+| R1 / P0 | E0 contrôles locaux + validation compatibilité API / licences / matériel / budget | Code A/B présent, réel à faire |
+| R2 / P0 | E1 véritable V2V caméra et mesures ; comparer V1/V4 selon ressources | Bloqué par absence de moteur et de mesures attestés |
+| R3 / P0 | E2 persistance 360° et revisites multiples, comparateur | Non démarré |
+| R4 / P1 | E4 guides et mémoire spatiale si R3 échoue ; ablations | Conditionnel |
+| R5 / P1 | E3 OBS/visio réelle avec reveal, puis caméra mobile | Non démarré |
+| R6 / P1 | E5 endurance, robustesse et coût ; choisir architecture si preuves suffisantes | Non démarré |
+| R7 / P2 | Qualité/style, industrialisation et distribution après faisabilité | Non démarré |
 
-**Aucun jalon photo standalone ni vidéo pré-enregistrée à livrer.** Des clips peuvent servir comme signaux reproductibles de benchmark pour tester la persistance, seulement si cela sert directement la cible live.
-
-## Priorités
-1. Fonctionnement V2V **live réel**, même peu joli, sur GPU disponible.
-2. Cohérence dans le temps à rotation + loop closure.
-3. Bascule « révèle la blague » instantanée.
-4. Intégration visio et marche avec caméra mobile.
-5. Qualité visuelle; pas de fidélité exacte exigée.
-
-Voir docs/ADR_0002_LIVE_ONLY.md.
+Ne pas entraîner un modèle ou coder SLAM dense en aveugle. Une carte légère, des assets persistants ou une technologie de world model restent en concurrence, pas des promesses. Si les GPU accessibles n'atteignent pas la réactivité nécessaire, documenter la limite, conserver la recherche et réévaluer lorsque matériel/modèles changent.

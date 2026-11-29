@@ -1,46 +1,42 @@
-# Protocole d'essais orienté uniquement vers la visio « faux Japon »
+# Protocoles expérimentaux communs
 
-## Les trois expériences discriminantes
+Version 2026-11-29. Aucun benchmark réel exécuté ici. Résultats à déposer dans [journal](research/RESULTS.md), y compris échecs et conditions. Tous les seuils sont des cibles de recherche, pas des résultats. Privilégier des scènes autorisées, anonymisées et conservées localement.
 
-### E1 — Direct, stabilité et bascule (nécessite GPU vidéo)
-Source de caméra live et Scope chargé. Tourner lentement la tête/caméra. Mesurer d'abord l'existence d'une vraie sortie générée et la synchronisation des mouvements, pas uniquement « qualité photo ».
-- Nombre images décodées du flux IA / secondes utiles; p95 des intervalles entre frames.
-- Latence mesurée avec une horloge ou signal lumineux filmé **dans les deux vues**, puis observé sur l'écran/caméra virtuelle; ne pas déduire latence de FPS.
-- Activer/désactiver le filtre 20 fois pendant le flux. Mesurer la durée jusqu'au premier frame brut et noter tout gel ou renégociation.
-- Cas panne GPU : image brute et signal « Flux IA périmé », aucun gel persistant.
+## Jeu d'essai et méthode
+Construire six séquences de 15–60 s : fixe ; panoramique 90/180/360° ; marche avec translation et retour ; occultation temporaire/personne ; façade répétitive et changement lumière ; détour et revisites multiples. Marquer 3–5 éléments générés reconnaissables dès le premier passage. Fixer résolution, cadence source, prompt japonais constant, condition de conservation personnes, seeds (>=3 si support), appareil, OS, commit, version modèle/poids, réseau et licences. Réutiliser les mêmes vidéos pour l'ablation ; rejouer en temps réel sans accès au futur. Les vidéos de fichier ne valident pas la webcam. Tester ensuite live physique. Pas de photos/visages/lieux privés dans Git.
 
-### E2 — « Je tourne sur moi-même »
-Filmer une façade distinctive, un arbre, une route; tourner de 90°, 180°, puis 360° et revenir. Garder caméra à la même hauteur si possible.
-- Marquer 3–5 objets **générés** au début (toit japonais, couleur d'une façade, arbre, enseigne).
-- À la réapparition : ces éléments correspondent-ils aux précédents? Mesurer taux de réidentification/continuité par annotateurs; signaler changements.
-- Noter changements soudains entre frames adjacentes (flicker), sauts de perspective, nouvelles constructions.
-- Deux conditions : StreamV2V/Scope baseline et, seulement si nécessaire, mémoire explicite/hypothèse H2.
+## E0 — Harnais, contrôle sans IA
+A : caméra locale, mode fixe/suivi/brut, permissions, stop, rotation et occlusion ; distinguer fréquence de dessin canvas et nouvelles frames. B : tester client/serveur avec signalisation mock et moteur passthrough explicitement étiqueté, panne et reconnexion. Vérifier qu'un flux brut ou réencodé n'est jamais une preuve d'IA. Confirmer absence de capture après stop, port local et consentement. Sortie : fiche appareils + tests ; ne pas déclarer la visio validée.
 
-### E3 — « Je marche en visio puis je révèle »
-Appel réel via OBS Virtual Camera, éventuellement source caméra smartphone sur LAN.
-- Marcher en changeant le cadrage au moins 15 secondes, parler normalement, voir si la vidéo suit le mouvement sans gel ni décalage excessif.
-- Le même interlocuteur doit voir un environnement japonais puis la caméra originale **dans le même appel**.
-- Mesurer si la bascule est visible en moins de 100ms dans la **sortie locale**, et l'impact de l'encodage/réseau à distance à part.
-- Déroulement reproductible, problèmes de connectivité, budget et VRAM notés.
+## E1 — V2V en direct (porte prioritaire)
+Installer un moteur compatible après accord matériel/coût/licence. D'abord UI officielle puis notre adaptateur. Vérifier par comparaison simultanée que la sortie dépend du mouvement réel et du prompt (changer temporairement un style), diffère effectivement du passthrough, et n'est pas une vidéo figée. Mesurer :
+- FPS de nouvelles frames IA (timestamps/rVFC/getStats ; contrôler images répétées), débit entrée, dropped frames, p95 intervalles, durée gels, âge dernière image, latence de démarrage et temps de chauffe.
+- Latence caméra→sortie locale via signal visible/LED ou compteur horodaté filmé avec les deux sorties ; synchroniser horloges ou mesurer sur une même acquisition. Rapport séparé p50/p95/p99 et réseau jusqu'au correspondant. Ne jamais convertir FPS en délai.
+- GPU/VRAM de pointe, RAM, charge CPU, consommation/temps, résolution native et encodage ; coût par minute (devis ou réel explicitement).
+- Essai de panne modèle/réseau, retour brut, session libérée. Mesurer 20 reveals à chaud, p95 local <100 ms cible ; aucune renégociation. La génération peut continuer tant qu'on ne coupe pas le moteur.
+Go initial si vrai V2V continu, puis viser >=15 images/s et p95 <300 ms caméra→sortie locale. Si échec, profiler par étape (capture, réseau, encodage/VAE, chunks, inference, décodage, compositing), réduire résolution/modèle ou comparer V4 ; documenter sans masquer l'échec.
 
-## Fiche de relevé
+## E2 — Cohérence et revisites
+Comparer A1 à A2 et, si échec, A3. Rotations à 90/180/360°, marche, retour après 5/15/30 s hors champ, trois revisites et occultations. À la réapparition : même identité (couleur, forme, toit, enseigne) et position plausible, pas simplement même style. Deux annotateurs si possible, score identité N/N et accord ; évaluer à poses comparables, pas pixel à pixel lors d'un mouvement. Consigner faux rappels, dérive, changements de géométrie. Flicker : erreur après compensation par flow sur régions visibles non occultées ; LPIPS/DINOv2 sur crops alignés comme métriques auxiliaires (pas substituts au jugement). Contrôler identité/personnes, cohérence routes/arbres et artefacts.
+Proposition de seuil initial à discuter : >=80 % d'objets reconnaissables à chaque retour, aucune rupture majeure de géométrie sur 3 revisites ; non mesuré, révisable avant évaluation. Ne pas privilégier la qualité d'un screenshot.
+
+## E3 — Visio / mobile
+OBS Virtual Camera, appel réel avec participant consentant, flux continu et audio de l'appel indépendant. 20 reveals dans le même appel. Mesurer délai distant en plus du local, marche et rotation d'au moins 15 s, gels, reconnexions et qualité. Puis caméra smartphone→GPU→visio, avec LAN et réseau dégradé (jitter, coupure, perte) ; une caméra PC ne valide pas le mobile. Ne promettre aucune injection dans app tierce avant test de compatibilité. Vérifier avertissement/consentement, arrêt caméra et données non conservées.
+
+## E4 — Ablation perception et mémoire (seulement après échec E2)
+Même modèle et même source : sans guide ; depth/mask/flow un à un ; référence seule ; combinaison ; mémoire keyframes avec/sans pose ; éventuellement carte dense. Mesurer gain en revisite et conservation des personnes, taux fausses relocalisations, overhead p95/VRAM, croissance mémoire, stabilité longue. Stop si pas de gain reproductible ou si réactivité inutilisable. Comparer à A4 géométrie déterministe si utile. Un modèle mémoire world-only doit passer un contrôle de conditionnement caméra avant intégration.
+
+## E5 — Durée et robustesse
+Session 5 min puis 15 min à coût autorisé, cadence soutenue, dérive, fuite mémoire/VRAM, file d'attente et retours répétés. Réinitialiser la mémoire entre sessions. Tester modèle indisponible, permission refusée, page cachée, réseau lent, téléphone en veille, arrêt utilisateur, reprise, confidentialité et coût. Aucun stockage de média sans consentement explicite. Révélation brute indépendante du modèle.
+
+## Fiche de résultat
 ```text
-Date / version commit / machine GPU VRAM / modèle pipeline / résolution / FPS cible :
-Vidéo réelle produite : oui/non; contexte de permission caméra :
-Durée du flux; images générées/s; p95 intervalle; latence caméra→sortie p95 :
-Rotation 360° : objets identifiables et stables N/N; artefacts/flicker :
-Retours sur objets déjà vus : réussite N/N :
-Déplacement à pied : descriptif, gels, dérive :
-Révélation : N=20 bascules, p95 ms (sortie locale + distant si mesuré) :
-OBS Virtual Camera / logiciel visio / réception par interlocuteur :
-Coût API/cloud ou coût local; limitations, erreurs :
-Verdict : stop/go/risque ouvert, preuves liées sans publier personnes/lieux privés.
+ID / date / commit / scénario / statut (non exécuté, mock, réel, bloqué)
+source / modèle + commit + poids + licence / appareil GPU VRAM OS / resolution / seeds / réseau
+durée / FPS entrée / FPS générées / p95 intervalle / frames répétées / gels / drops
+p50 p95 p99 caméra→sortie / reveal N=20 p95 local et délai distant / début flux
+revisites 5/15/30s N/N + 3 boucles / stabilité spatiale / flicker / personnes préservées
+VRAM pic / RAM / coût/min / température / croissance mémoire
+sortie réelle ou passthrough / observations / preuve autorisée (locale ou anonymisée)
+verdict stop/go/bloqué / défauts / prochaine action
 ```
-
-## Définitions
-- **Persistance court terme** : objets stables entre frames consécutives ou à travers brève occultation.
-- **Persistance après tour complet (loop closure)** : objet sorti du champ et revenu identique et placé de manière plausible.
-- **Fidélité** : objets générés identiques à ceux du monde réel. Optionnel pour la réussite, sauf que la caméra doit rester réactive.
-- **Cohérence non démontrée** : un modèle produit 15 fps mais remplace les bâtiments chaque seconde, c'est un **échec**, même si chaque frame est jolie.
-
-Aucun benchmark réel n'a été exécuté par ChatGPT sur le pipeline Scope : tests automatisés uniquement.

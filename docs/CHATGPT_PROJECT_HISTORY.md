@@ -18,3 +18,7 @@ Ajouter les nouvelles demandes et décisions avec leur rôle, une date sourcée 
 Utilisateur (verbatim, heure non garantie) : « Je ne te demande pas de créer une tâche planifiée qui continue chaque jour. Je te demande de continuer maintenant en boucle et de ne pas t'arrêter sur juste 3 améliorations alors qu'il y a plus de 40 repo et plusieurs améliorations possibles par repo ».
 
 Assistant (résumé non verbatim) : développement d'une première baseline vidéo interactive dans un navigateur (caméra locale, overlay 2D, suivi par corrélation, bascule vers image réelle, mesures FPS et traitement JS, rapport JSON). Il s'agit de recherche exploratoire et non d'un modèle IA générant une rue japonaise. Voir `docs/CAMERA_BASELINE.md` pour les limites, tests et travaux suivants.
+
+## 2026-11-29 — Repositionnement R&D
+
+Décision du propriétaire (résumé) : assumer l'état de POC précoce, préserver l'objectif de visio japonaise cohérente, documenter la recherche et archiver les voies dépassées. En l'absence de production, main et develop doivent être égales en fin de livraison. Les modèles et architectures restent ouverts. Revue documentaire et du code ; aucune preuve de GPU, caméra, visio ou 360° produite pendant cette recherche. Voir RESEARCH.md et archive/README.md.

@@ -1,39 +1,28 @@
-# Architecture de la SEULE cible live
+# Architecture : code présent et architectures candidates
 
+## Existant (aucune validation de bout en bout)
+A : caméra navigateur → canvas 2D → corrélation de bloc local → calque écran ; capture brute sélectionnable. Aucun IA/SLAM/détection sémantique. Voir CAMERA_BASELINE.md.
+
+B : caméra navigateur → WebRTC → Scope installé séparément, pipeline V2V à charger → flux reçu → sélection Japon/réalité → canvas → OBS Virtual Camera (à vérifier) → visio PC (à vérifier).
+- live/server.mjs : serveur local Node et proxy de signalisation vers 127.0.0.1:8000. La vidéo circule par WebRTC, pas par ce proxy ; pas d'enregistrement de frames par notre serveur.
+- live/scope-bridge.mjs : construction offre/ICE, prompt et réception de MediaStream. Contrat API non validé contre un vrai serveur épinglé.
+- live/stage-state.mjs : choix du brut, activation de l'effet, détection de dernière frame reçue périmée (1 500 ms par défaut ; pas mesure de latence).
+- live/app.mjs : capture, rendu canvas et commandes. Les callbacks vidéo attestent la présentation d'images, pas leur caractère généré ni leur fraîcheur par rapport à la source. Une vidéo passthrough/figée réencodée peut tromper un compteur : benchmark E1 indispensable.
+- tests : logique et serveur simulé ; pas de GPU/caméra/OBS. Le moteur, ses poids et licences sont externes.
+
+## Architecture de recherche, PAS implémentée ni retenue
+Comparer les hypothèses A0-A5 du registre. Frontière commune envisagée : 
 ```text
-Caméra (PC pour POC ; smartphone ensuite)
-           │ vidéo réelle WebRTC
-           ▼
-Scope déjà installé / pipeline GPU V2V  <── prompt constant « Japon »
-           │ vidéo générée avec mémoire temporelle
-           ▼
-Sélecteur du flux affiché (Japon / réalité) ── réaction immédiate
-           │
-           ▼
-Canvas plein écran dans navigateur → capture OBS → OBS Virtual Camera
-           │
-           ▼
-Google Meet / Discord / autre visio acceptant webcam standard
+caméra horodatée / éventuellement IMU + intrinsics
+  ├─ branche brute (toujours disponible pour reveal)
+  └─ [perception/pose/depth/masks facultatives] → moteur V2V
+       ↕ [mémoire du monde facultative : repères, keyframes, objets]
+       → sortie horodatée et statut de validité
+sélecteur indépendant du moteur → transport/caméra virtuelle → visio
 ```
+Proposition : séparer observation réelle (pose, géométrie) et identité du monde généré, associer références stylisées à des points de vue vérifiés ; reprojeter seulement si visibilité/confiance suffisantes. Éviter de contaminer la carte avec des hallucinations. Gestion d'occlusions et objets mobiles indépendante. Abandonner si le coût d'inférence ou la dérive dépasse le gain mesuré.
 
-## Ce qui est réellement implémenté
-- `live/server.mjs` : serveur Node local loopback + proxy HTTP **exclusivement** pour endpoints de signalisation Scope sur `127.0.0.1:8000`. Aucune image caméra ou sortie enregistrée par Node.
-- `live/scope-bridge.mjs` : adaptateur WebRTC selon API Scope publique; envoi de la piste caméra, réception du MediaStream généré, négociation ICE.
-- `live/stage-state.mjs` : état indépendant de l'IA et règle de fallback brut quand la dernière frame décodée IA est périmée.
-- `live/app.mjs` : capture caméra Web, bascule J/R, lecture sortie, canvas plein écran, compteur de frames. Le flux IA n'est affiché que lorsqu'il est réellement reçu. Aucune transformation visuelle locale simulée.
-- `live/tests/` : vérifications Node simulées **sans serveur Scope et sans caméra**. Test UI/OBS/GPU restant.
+Contrats candidats (à stabiliser lors des spikes) : frame source avec timestamp monotone et id ; résultat avec id source associé, latence, dimensions, état ; pose SE(3), intrinsics, confiance, référentiel ; mémoire de scène bornée avec id/session, clé spatiale, références et expiration. Queue limitée (dernier frame utile), pas de rattrapage infini. Réinitialisation explicite si relocalisation fausse ; aucune persistance après fin de session sans décision.
 
-## Composants futurs sur **chemin critique**
-- Backend GPU exécutant une diffusion vidéo **temporellement contrainte**, preuve sur caméra mobile et scènes à rotation complète.
-- Mémoire persistante de la scène/objets pour **loop closure** si la banque temporelle ne suffit pas.
-- Transport caméra téléphone et retour à l'appel avec latence maîtrisée, pas obligatoirement une intégration Instagram/Snapchat.
-- Observabilité : FPS générées, âge dernière frame, p95 latence bout-en-bout, continuité des objets réapparus, coûts.
-
-## Inconnues bloquantes
-- Scope en local demande >=24 Go VRAM selon documentation officielle; machine 12 Go insuffisante pour la baseline Scope actuelle.
-- L'API WebRTC peut évoluer; notre adaptateur doit être testé contre une version précise de Scope.
-- Le canvas en plein écran capturé par OBS nécessite réglage local et peut dépendre de l'accélération matérielle Windows.
-- Une caméra virtuelle desktop ne résout pas encore un **appel depuis le téléphone pendant une promenade**.
-
-## Critère de vérité
-Pas de vidéo IA générée validée = pas de filtre Japon démontré. Camera brute affichée en fallback n'est pas « succès ». Aucun changement de la vidéo ne doit nécessiter de nouveau projet photo.
+## Limites / décisions ouvertes
+Pas de choix final de moteur. Le proxy est local et non prévu pour une exposition Internet. Le budget, les droits des modèles, l'accès GPU et les règles de transport sont à valider avant essai distant. Une webcam virtuelle desktop ne fournit pas une caméra virtuelle générique Android/iOS. Piste mobile : capture smartphone→PC via WebRTC sécurisé→OBS→appel PC, puis appel natif/web dédié si nécessaire. Pour une intégration dans une app tierce, vérifier ses propres interfaces. Aucun OS, fournisseur ou pipeline n'est promis.

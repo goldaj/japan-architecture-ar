@@ -1,29 +1,20 @@
-# Produit : Japan Architecture AR
+# Vision produit et contrat de réussite
 
-## Intention
-Regarder des rues réelles à travers un filtre transformant les façades dans une esthétique japonaise : bois, cloisons, enseignes, toitures, lanternes, cohérence d'ensemble. Les styles doivent être nommés (p. ex. machiya/ville historique ou enseignes nocturnes) et être documentés sans caricature.
+**Phase : R&D exploratoire**, pas de MVP fonctionnel ni de technologie cible sélectionnée. Autorité : [ADR-0002](ADR_0002_LIVE_ONLY.md), [intention d'origine](PROJECT_INTENT_FROM_INCUBATOR.md).
 
-## Bénéfice / public
-Expérimentation AR créative, tourisme, vidéo courte. Le vrai critère est l'impression de transformation du **bâti existant**, sans remplacer intégralement une scène par une image sans rapport.
+## Usage
+Pendant un appel vidéo consenti, transformer le décor filmé (bâtiments, chaussée, végétation, ciel, lumière) en environnement japonais crédible, en préservant les personnes et le mouvement caméra. Marcher, effectuer des rotations et revenir sur les mêmes éléments : leurs identités et relations spatiales demeurent cohérentes. Révéler puis réactiver l'effet dans le même appel, sans reconnexion ni gel volontaire.
 
-## MVP 0 : laboratoire photo
-Entrée : une photo locale. Interaction : délimitation manuelle d'une façade quadrilatérale convexe. Résultat : pose déterministe de couleur/poutres/lattes sur cette surface avec deux variations de palette et export PNG. Critères :
-- Pas d'API ni de réseau requis hors serveur local; pas de téléchargement de photo.
-- Coordonnées normalisées, contrôles sur géométrie dégénérée, pas de crash sur absence d'image.
-- Les styles appliquent une vraie géométrie sur une seule façade, tout en restant illustratifs.
-- Tests automatiques géométriques et rendu de commande; vérification visuelle manuelle documentée séparément.
+Le monde fictif peut différer du réel, jusque dans la forme des bâtiments. Il ne doit pas dériver arbitrairement à chaque frame ni changer le mouvement réel. Il faut distinguer cohérence entre images adjacentes, persistance après occultation et retour au même lieu.
 
-## MVP 1 : prototype Lens Studio
-Transférer une texture d'habillage transparente pré-générée dans un objet Screen Image, activer/désactiver sur un tap; **alignement seulement pour un point de vue**, dérive quand caméra bouge. Le contenu Lens Studio doit être assemblé dans l'éditeur puis validé sur smartphone.
+## Priorités
+1. Persistance du décor et de ses objets au fil des mouvements et revisites.
+2. Fluidité et latence compatibles avec une conversation et des mouvements naturels.
+3. Bascule brute locale immédiate, sans dépendance au modèle ; comportement sûr si le flux tombe.
+4. Qualité visuelle photoréaliste, diversité architecturale japonaise documentée (par ex. résidentiel contemporain, machiya), sans stéréotypes.
+5. Exactitude de la géométrie d'origine si utile, pas un impératif.
 
-## MVP 2 : suivi AR
-Ancrer façade/objets 3D à la scène et maintenir une pose stable sur mouvements caméra; tester dérive, occultation et luminosité. Choisir Scene Tracking/World Tracking ou approche géométrique après test de faisabilité. Pas de promesse sans données.
+Cibles de recherche initiales héritées de l'ADR : >=15 images générées/s, p95 caméra→sortie locale <300 ms, p95 révélation locale <100 ms. Ce sont des objectifs à tester, pas des résultats ni une promesse. Les coûts, la résolution cible, le moteur, le matériel et le logiciel de visio restent ouverts.
 
-## MVP 3 : automatique + IA
-Détecter façades/surfaces, estimer leur géométrie et générer/placer éléments architecturaux; comparer segmentation locale, SnapML / autres solutions compatibles Snap, et éventuellement pré-calcul hors-ligne. Vérifier politiques de données et budgets de latence.
-
-## Hors périmètre immédiat
-Remplacement parfait des bâtiments en vidéo temps réel, reconnaissance de propriétaires, tracking de personnes, géolocalisation nécessaire, photogrammétrie complète de quartiers.
-
-## Risques
-Variété des bâtiments, pièges de perspective, occultation piétons/végétation, droits à l'image, consommation GPU/batterie, restrictions Snapchat, confusion illustration/transformation photoréaliste.
+## Périmètre
+Une expérience PC peut constituer le premier jalon live ; le cas mobile en déplacement reste indispensable. Aucun produit photo standalone, Lens Snapchat imposée, vidéo pré-générée ou décor 2D ne remplace la visio. Des clips et géométries simples peuvent servir de contrôles reproductibles. Ne pas ajouter de géolocalisation obligatoire, persistance multi-utilisateur ou réseau social.

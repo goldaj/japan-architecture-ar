@@ -1,9 +1,10 @@
 name: Live WebRTC foundation
 on:
   push:
-    branches: ["feat/live-**"]
+    branches: [main, develop, 'feat/**']
   pull_request:
-    branches: [develop]
+    branches: [main, develop]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
