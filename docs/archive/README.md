@@ -12,4 +12,4 @@ Les fichiers sous 2026-10/ sont des instantanés **historiques** conservés à l
 
 Comparaison vérifiée avant reprise : develop en retard de 16 commits sur main sans commit exclusif ; branches caméra et live ancêtres de main (19 et 5 commits de retard) ; branches photo divergentes (5 et 2 commits exclusifs respectivement). Aucun merge de branches photo, aucune suppression de branche ou historique. Leur réemploi exige décision motivée. Tickets photo/Lens anciens non planifiés ; voir backlog actif.
 
-Le code de A et B reste dans web/, live/ et tests/. Leur conservation n'est pas une validation. Les fichiers actifs ont été réécrits pour distinguer objectifs, code et résultats réels.
+Depuis la seconde passe du 2026-11-29, A et les deux POC photo sont conservés dans le [répertoire d'archives des expériences](../../archive/README.md). B (live/) reste la base active. Leur conservation n'est pas une validation.
