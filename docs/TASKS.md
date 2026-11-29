@@ -19,7 +19,7 @@ Priorités P0 : blocage scientifique immédiat ; P1 : conditionnel/prochaine dé
 | RD-013 | P2 | Veille WorldPlay/World-T3/WorldTrace/LOCI, world models, LiveVAE, JoyAI ; réévaluation sourcée | Documentaire, pas code prématuré |
 | RD-014 | P2 | Contrôle rendu 3D/actifs et styles architecturaux documentés, si besoin démontré | Conditionnel |
 | RD-015 | P2 | Choisir architecture et distribution uniquement après preuves | Non démarré |
-| RD-016 | P0 | Socle F0 : capture, moteur modulaire, contrôle local, reveal, métriques, infra et tests | Implémenté ; validation CI et E0 physique séparées |
+| RD-016 | P0 | Socle F0 : capture, moteur modulaire, contrôle local, reveal, métriques, infra et tests | Implémenté ; [F0 CI verte](https://github.com/goldaj/japan-architecture-ar/actions/runs/46291071682), E0 physique à faire |
 | RD-017 | P1 | Préparer adaptateur réel V2V alternatif après RD-005, avec contrat d'entrée/sortie et latence | Conditionnel |
 | RD-018 | P1 | Brancher mailbox et mémoire de pose seulement après preuve de besoin, mesurer E4 | Modules isolés implémentés ; intégration non démarrée |
 
