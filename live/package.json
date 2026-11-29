@@ -1,7 +1,7 @@
 {
   "name": "japan-live-webrtc-spike",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -9,6 +9,6 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check server.mjs && node --check scope-bridge.mjs && node --check stage-state.mjs && node --check app.mjs"
+    "check": "node ../infra/check.mjs"
   }
 }

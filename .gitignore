@@ -14,3 +14,13 @@ Thumbs.db
 # user-imported photos and exported previews
 local-assets/
 outputs/
+
+# Local model caches, benchmarks and captures (never version private media)
+models/
+weights/
+benchmarks-local/
+recordings/
+__pycache__/
+.venv/
+*.safetensors
+*.ckpt

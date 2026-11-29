@@ -39,13 +39,14 @@ export class ScopeBridge {
     this.onTrack=onTrack;
     this.onStatus=onStatus;
     this.onStopped=onStopped;
-    this.pc=null;this.dc=null;this.sessionId=null;this.generation=0;
+    this.pc=null;this.dc=null;this.sessionId=null;this.generation=0;this.controller=null;
   }
   async start(stream,prompt=DEFAULT_PROMPT) {
     this.stop();
     const generation=this.generation;
     if (!stream?.getVideoTracks()?.length) throw new Error("Caméra non disponible.");
-    const ice=await jsonFetch("/scope-api/ice-servers");
+    const controller=new AbortController();this.controller=controller;
+    const ice=await jsonFetch("/scope-api/ice-servers",{signal:controller.signal});
     if(generation!==this.generation)return;
     const pc=new RTCPeerConnection({iceServers:ice.iceServers || []});
     this.pc=pc;
@@ -54,12 +55,12 @@ export class ScopeBridge {
       if (!this.sessionId || generation!==this.generation) return;
       await jsonFetch("/scope-api/offer/"+encodeURIComponent(this.sessionId), {
         method:"PATCH",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(icePatch(candidate))
+        body:JSON.stringify(icePatch(candidate)),signal:controller.signal
       });
     };
     pc.onicecandidate=e=>{
       if(generation!==this.generation||!e.candidate)return;
-      if(this.sessionId)sendCandidate(e.candidate).catch(err=>this.onStatus(err.message));
+      if(this.sessionId)sendCandidate(e.candidate).catch(err=>{if(generation===this.generation)this.onStatus(err.message);});
       else queued.push(e.candidate);
     };
     const terminated=reason=>{
@@ -90,7 +91,7 @@ export class ScopeBridge {
       await pc.setLocalDescription(offer);
       const response=await jsonFetch("/scope-api/offer",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(buildOffer(pc.localDescription.sdp,pc.localDescription.type,prompt))
+        body:JSON.stringify(buildOffer(pc.localDescription.sdp,pc.localDescription.type,prompt)),signal:controller.signal
       });
       if(generation!==this.generation)return;
       if(!response.sessionId || !response.sdp || response.type!=="answer")throw new Error("Réponse WebRTC Scope incomplète");
@@ -98,14 +99,16 @@ export class ScopeBridge {
       await pc.setRemoteDescription({sdp:response.sdp,type:response.type});
       if(generation!==this.generation)return;
       for (const c of queued) await sendCandidate(c);
-      this.onStatus("Connexion Scope initialisée. Attente des images vidéo générées.");
+      this.onStatus("Connexion Scope initialisée. Attente de la sortie moteur ; contenu à valider.");
     }catch(error){
       if(generation===this.generation)this.stop();
       throw error;
     }
   }
+  async getStats(){return this.pc?.getStats?this.pc.getStats():null;}
   stop(){
     ++this.generation;
+    this.controller?.abort();this.controller=null;
     this.sessionId=null;
     if(this.dc){const dc=this.dc;this.dc=null;dc.onmessage=null;dc.close();}
     if(this.pc){const pc=this.pc;this.pc=null;pc.onconnectionstatechange=null;pc.onicecandidate=null;pc.ontrack=null;pc.close();}

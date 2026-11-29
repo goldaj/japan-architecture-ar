@@ -37,3 +37,17 @@ test("serves live client, proxies only JSON signalling and blocks foreign origin
     await new Promise((ok,err)=>srv.close(e=>e?err(e):ok()));
   }
 });
+
+test("health is not model readiness; only explicit runtime assets are served",async()=>{
+ const srv=createLiveServer({fetchFn:async()=>{throw Error("unexpected upstream");}});
+ await new Promise(ok=>srv.listen(0,"127.0.0.1",ok));
+ const base="http://127.0.0.1:"+srv.address().port;
+ try{
+  const health=await fetch(base+"/healthz");assert.deepEqual(await health.json(),{status:"ok",service:"japan-ar",scopeModelValidated:false});
+  assert.equal((await fetch(base+"/core/engines.mjs")).status,200);
+  assert.equal((await fetch(base+"/core/telemetry.mjs")).status,200);
+  assert.equal((await fetch(base+"/config.mjs")).status,404);
+  assert.equal((await fetch(base+"/../archive/README.md")).status,404);
+  assert.equal((await fetch(base+"/scope-api/models/download",{method:"POST"})).status,404);
+ }finally{await new Promise(ok=>srv.close(ok));}
+});
