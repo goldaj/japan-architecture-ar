@@ -4,9 +4,10 @@
 <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
 <body><main>
 <header><h1>Japan Live <small>POC streaming WebRTC</small></h1>
-<p>Une caméra, un moteur vidéo IA externe <strong>Daydream Scope</strong>, un basculement Japon / Réalité. Ne prétend pas que l'IA fonctionne tant que Scope n'a pas fourni d'images.</p></header>
+<p>Une caméra, un moteur vidéo IA externe <strong>Daydream Scope</strong>, un basculement Japon / Réalité. La réception d'images ne prouve ni transformation IA (passthrough possible), ni cohérence ; contenu à valider.</p></header>
 <section class="bar">
 <button id="camera">1. Ouvrir la caméra</button>
+<button id="stop-camera" disabled>Arrêter caméra</button>
 <button id="connect" disabled>2. Connecter Scope</button>
 <button id="disconnect" disabled>Arrêter l'IA</button>
 <button id="japan" disabled>Activer Japon (J)</button>
@@ -21,6 +22,6 @@
 <video id="input" autoplay muted playsinline hidden></video>
 <video id="generated" autoplay muted playsinline hidden></video>
 <footer>
-<p>Le mode <strong>Révéler</strong> affiche directement les images de la caméra, indépendamment de l'inférence. Si les frames IA cessent, un retour automatique au brut évite l'image figée; cela n'est pas une réussite IA.</p>
+<p>Le mode <strong>Révéler</strong> affiche directement les images de la caméra, indépendamment de l'inférence. Si les images du moteur cessent, un retour automatique au brut évite l'image figée; cela n'est pas une réussite IA.</p>
 <p>Caméra transmise par WebRTC à <strong>Scope déjà installé</strong>. Notre serveur local ne stocke pas les frames. N'utiliser qu'un Scope de confiance; aucune vidéo n'est transmise sans démarrage manuel. L'IA n'est pas embarquée dans ce dépôt. Pour une visio sur PC, OBS peut capturer la zone en plein écran puis exposer OBS Virtual Camera.</p>
 </footer></main></body></html>

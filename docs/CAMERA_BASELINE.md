@@ -7,11 +7,11 @@ Le repo contenait uniquement la documentation de vision produit. Cette branche i
 
 Modes : `Décor réel` (aucun effet), `Overlay fixe` (décor 2D inspiré d'une architecture japonaise mais ancré à l'écran), `Overlay suivi` (bloc texturé proche du centre suivi entre les frames, l'overlay est déplacé selon le vecteur local). La bascule n'utilise aucune transition et s'applique à l'image suivante. `Arrêter caméra` libère ses pistes.
 
-Le script affiche FPS observés, temps de rendu/traitement JS p95, et taux de suivi accepté. Export JSON contenant uniquement des métriques. **Aucune vidéo ni visage n'est enregistré**.
+Le script affiche la cadence des callbacks vidéo (nouvelles images présentées, pas FPS du capteur), temps de rendu/traitement JS p95 et taux de corrélations acceptées. Si le navigateur ne propose pas requestVideoFrameCallback, le suivi est désactivé et seul le débit de dessin est rapporté. Les compteurs sont réinitialisés au changement de mode ; temps et intervalles portent sur les 1 800 derniers échantillons. Export JSON v2 avec méthode d'échantillonnage, mode et métriques, sans image. **Aucune vidéo ni visage n'est enregistré**.
 
 ## Limites scientifiques, absolument essentielles
 - **Ce n'est PAS une transformation générative IA**, pas une reconstruction 3D, pas du SLAM, pas de vrai remplacement de façades, pas de segmentation des personnes.
-- Le suivi est un prototype de corrélation de petite région texturée dans une image sous-échantillonnée ; il peut échouer lors d'une rotation, d'un changement de focale/lumière ou d'une occlusion.
+- Le suivi est un prototype de corrélation de petite région texturée dans une image sous-échantillonnée ; il peut échouer lors d'une rotation, d'un changement de focale/lumière ou d'une occlusion. Une corrélation acceptée n'atteste pas l'identité persistante du patch après perte de suivi.
 - Le temps de traitement JavaScript et le FPS sont observables localement. L'interface ne mesure pas la vraie latence caméra-capteur jusqu'à l'affichage ni la stabilité sur une trajectoire 3D.
 - La surcouche ne suit pas un mur réel ou un plan géométrique reconnu : la cible du tracker est un patch initial au centre.
 - L'activation caméra est strictement locale, sans envoi réseau par l'app (mais le navigateur sert ses propres ressources selon l'hébergement).

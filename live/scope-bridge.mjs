@@ -35,9 +35,10 @@ async function jsonFetch(url,options={}) {
   return r.json();
 }
 export class ScopeBridge {
-  constructor({onTrack=()=>{},onStatus=()=>{}}={}) {
+  constructor({onTrack=()=>{},onStatus=()=>{},onStopped=()=>{}}={}) {
     this.onTrack=onTrack;
     this.onStatus=onStatus;
+    this.onStopped=onStopped;
     this.pc=null;this.dc=null;this.sessionId=null;this.generation=0;
   }
   async start(stream,prompt=DEFAULT_PROMPT) {
@@ -57,19 +58,28 @@ export class ScopeBridge {
       });
     };
     pc.onicecandidate=e=>{
-      if(!e.candidate)return;
+      if(generation!==this.generation||!e.candidate)return;
       if(this.sessionId)sendCandidate(e.candidate).catch(err=>this.onStatus(err.message));
       else queued.push(e.candidate);
     };
-    pc.onconnectionstatechange=()=>this.onStatus("WebRTC : "+pc.connectionState);
-    pc.ontrack=e=>{if(generation===this.generation)this.onTrack(e.streams?.[0] || new MediaStream([e.track]));};
+    const terminated=reason=>{
+      if(generation!==this.generation)return;
+      this.stop();
+      this.onStopped(reason);
+    };
+    pc.onconnectionstatechange=()=>{
+      if(generation!==this.generation)return;
+      this.onStatus("WebRTC : "+pc.connectionState);
+      if(["failed","closed"].includes(pc.connectionState))terminated("WebRTC terminé : "+pc.connectionState);
+    };
+    pc.ontrack=e=>{if(generation===this.generation&&e.track.kind==="video")this.onTrack(e.streams?.[0] || new MediaStream([e.track]));};
     this.dc=pc.createDataChannel("parameters",{ordered:true});
     this.dc.onmessage=e=>{
+      if(generation!==this.generation)return;
       try{
         const m=JSON.parse(e.data);
         if(m.type==="stream_stopped"){
-          this.onStatus("Scope a arrêté le flux : "+(m.error_message||"sans précision"));
-          this.stop();
+          terminated("Scope a arrêté le flux : "+(m.error_message||"sans précision"));
         }
       }catch {this.onStatus("Message Scope non reconnu.");}
     };
@@ -97,7 +107,7 @@ export class ScopeBridge {
   stop(){
     ++this.generation;
     this.sessionId=null;
-    if(this.dc){this.dc.close();this.dc=null;}
-    if(this.pc){this.pc.close();this.pc=null;}
+    if(this.dc){const dc=this.dc;this.dc=null;dc.onmessage=null;dc.close();}
+    if(this.pc){const pc=this.pc;this.pc=null;pc.onconnectionstatechange=null;pc.onicecandidate=null;pc.ontrack=null;pc.close();}
   }
 }

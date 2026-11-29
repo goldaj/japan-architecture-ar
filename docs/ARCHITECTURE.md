@@ -7,7 +7,7 @@ B : caméra navigateur → WebRTC → Scope installé séparément, pipeline V2V
 - live/server.mjs : serveur local Node et proxy de signalisation vers 127.0.0.1:8000. La vidéo circule par WebRTC, pas par ce proxy ; pas d'enregistrement de frames par notre serveur.
 - live/scope-bridge.mjs : construction offre/ICE, prompt et réception de MediaStream. Contrat API non validé contre un vrai serveur épinglé.
 - live/stage-state.mjs : choix du brut, activation de l'effet, détection de dernière frame reçue périmée (1 500 ms par défaut ; pas mesure de latence).
-- live/app.mjs : capture, rendu canvas et commandes. Les callbacks vidéo attestent la présentation d'images, pas leur caractère généré ni leur fraîcheur par rapport à la source. Une vidéo passthrough/figée réencodée peut tromper un compteur : benchmark E1 indispensable.
+- live/app.mjs : capture, arrêt explicite caméra/moteur, rendu canvas et commandes, reconnexion après arrêt distant. Les callbacks vidéo attestent la présentation d'images, pas leur caractère généré ni leur fraîcheur par rapport à la source. Une vidéo passthrough/figée réencodée peut tromper un compteur : benchmark E1 indispensable.
 - tests : logique et serveur simulé ; pas de GPU/caméra/OBS. Le moteur, ses poids et licences sont externes.
 
 ## Architecture de recherche, PAS implémentée ni retenue

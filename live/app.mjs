@@ -6,11 +6,11 @@ const input=$("#input"), generated=$("#generated"), stage=$("#stage");
 const ctx=stage.getContext("2d",{alpha:false});
 const state=new StageState();
 const prompt=$("#prompt"),status=$("#status"),stats=$("#stats");
-const camBtn=$("#camera"),connectBtn=$("#connect"),disconnectBtn=$("#disconnect"),
+const camBtn=$("#camera"),stopCamBtn=$("#stop-camera"),connectBtn=$("#connect"),disconnectBtn=$("#disconnect"),
   japanBtn=$("#japan"),revealBtn=$("#reveal"),fullscreenBtn=$("#fullscreen");
 prompt.value=DEFAULT_PROMPT;
-let cameraStream=null,bridge=null,remoteStream=null,lastTick=performance.now(),renderCount=0;
-let lastFrameCount=0;
+let cameraStream=null,openingCamera=false,cameraGeneration=0,bridge=null,lastTick=performance.now(),renderCount=0;
+let outputCount=0,previousOutputCount=0;
 const note=m=>{status.textContent=m;};
 
 function setButtons(){
@@ -18,59 +18,83 @@ function setButtons(){
   disconnectBtn.disabled=!bridge;
   japanBtn.disabled=!bridge || state.effectEnabled;
   revealBtn.disabled=!cameraStream || !state.effectEnabled;
-  camBtn.disabled=!!cameraStream;
+  camBtn.disabled=!!cameraStream||openingCamera;
+  stopCamBtn.disabled=!cameraStream&&!openingCamera;
 }
-function reveal(){state.reveal();setButtons();note("Réalité : caméra brute. Le flux génératif peut rester actif en arrière-plan.");}
+function clearOutput(){
+  state.clearGenerated();generated.srcObject=null;outputCount=0;previousOutputCount=0;
+}
+function stopEngine(reason,expected=bridge){
+  if(expected!==bridge)return;
+  const old=bridge;bridge=null;old?.stop();
+  state.reveal();clearOutput();setButtons();note(reason);
+}
+function reveal(){state.reveal();setButtons();note("Réalité : caméra brute. Le moteur peut rester actif en arrière-plan.");}
 function enableJapan(){
   if(!bridge)return;
   state.enable();setButtons();
   note(state.degraded(performance.now())
-    ?"Mode Japon demandé, mais aucune image générée fraîche : caméra brute affichée."
-    :"Mode Japon : vidéo générée visible.");
+    ?"Mode Japon demandé, mais aucune sortie moteur fraîche : caméra brute affichée."
+    :"Sortie du moteur visible : transformation et persistance à vérifier.");
+}
+function stopCamera(){
+  ++cameraGeneration;openingCamera=false;
+  stopEngine("Arrêt du moteur et de la caméra.");
+  const old=cameraStream;cameraStream=null;input.srcObject=null;
+  old?.getTracks().forEach(t=>t.stop());
+  setButtons();note("Caméra arrêtée, pistes média fermées.");
 }
 camBtn.addEventListener("click",async()=>{
-  if(cameraStream)return;
+  if(cameraStream||openingCamera)return;
+  openingCamera=true;const generation=++cameraGeneration;setButtons();
   try{
-    cameraStream=await navigator.mediaDevices.getUserMedia({
+    const acquired=await navigator.mediaDevices.getUserMedia({
       audio:false,video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:15,max:20}}
     });
-    input.srcObject=cameraStream;await input.play();
-    note("Caméra ouverte. Démarrer Scope et charger un modèle avant la connexion.");
-  }catch(e){note("Accès caméra impossible : "+e.message);}
-  setButtons();
+    if(generation!==cameraGeneration){acquired.getTracks().forEach(t=>t.stop());return;}
+    cameraStream=acquired;input.srcObject=acquired;await input.play();
+    if(generation!==cameraGeneration){acquired.getTracks().forEach(t=>t.stop());return;}
+    for(const track of acquired.getVideoTracks())track.addEventListener("ended",()=>{
+      if(generation===cameraGeneration)stopCamera();
+    },{once:true});
+    note("Caméra ouverte. Démarrer Scope et charger un modèle V2V avant la connexion.");
+  }catch(e){
+    if(generation!==cameraGeneration)return;
+    stopCamera();note("Accès caméra impossible : "+e.message);
+  }finally{
+    if(generation===cameraGeneration){openingCamera=false;setButtons();}
+  }
 });
+stopCamBtn.addEventListener("click",stopCamera);
 connectBtn.addEventListener("click",async()=>{
   if(!cameraStream || bridge)return;
-  bridge=new ScopeBridge({
-    onStatus:note,
+  clearOutput();
+  const candidate=new ScopeBridge({
+    onStatus:m=>{if(bridge===candidate)note(m);},
+    onStopped:reason=>stopEngine(reason+" ; retour au brut.",candidate),
     onTrack:stream=>{
-      remoteStream=stream;generated.srcObject=stream;
-      generated.play().catch(e=>note("Vidéo Scope non lisible : "+e.message));
-      // rVFC indicates a decoded, *new* output frame. Mere video readiness is insufficient.
+      if(bridge!==candidate)return;
+      clearOutput();generated.srcObject=stream;
+      generated.play().catch(e=>{if(bridge===candidate&&generated.srcObject===stream)stopEngine("Sortie Scope non lisible : "+e.message,candidate);});
       if(typeof generated.requestVideoFrameCallback!=="function"){
-        note("Le navigateur ne prend pas en charge le comptage de frames vidéo; utiliser Chrome/Edge récent.");
+        note("Le navigateur ne permet pas de vérifier la fraîcheur des images ; retour brut conservé.");
       }else{
         const watch=()=>{
-          if(!bridge||generated.srcObject!==stream)return;
-          generated.requestVideoFrameCallback((now)=>{
-            if(!bridge||generated.srcObject!==stream)return;
-            state.onGeneratedFrame(now);
-            lastFrameCount++;
-            watch();
+          if(bridge!==candidate||generated.srcObject!==stream)return;
+          generated.requestVideoFrameCallback(now=>{
+            if(bridge!==candidate||generated.srcObject!==stream)return;
+            state.onGeneratedFrame(now);outputCount++;watch();
           });
         };
         watch();
       }
     }
   });
-  setButtons();note("Ouverture WebRTC vers Scope...");
-  try{await bridge.start(cameraStream,prompt.value);}
-  catch(e){note("Échec connexion : "+e.message);bridge?.stop();bridge=null;setButtons();}
+  bridge=candidate;setButtons();note("Ouverture WebRTC vers Scope...");
+  try{await candidate.start(cameraStream,prompt.value);}
+  catch(e){if(bridge===candidate)stopEngine("Échec connexion : "+e.message,candidate);}
 });
-disconnectBtn.addEventListener("click",()=>{
-  reveal();bridge?.stop();bridge=null;remoteStream=null;generated.srcObject=null;
-  state.clearGenerated();setButtons();note("Scope arrêté; caméra brute active.");
-});
+disconnectBtn.addEventListener("click",()=>stopEngine("Scope arrêté ; caméra brute active."));
 japanBtn.addEventListener("click",enableJapan);
 revealBtn.addEventListener("click",reveal);
 fullscreenBtn.addEventListener("click",()=>stage.requestFullscreen().catch(e=>note(e.message)));
@@ -81,9 +105,8 @@ document.addEventListener("keydown",e=>{
   if(key==="j"){e.preventDefault();enableJapan();}
 });
 function render(now){
-  // Keep the raw video available on every frame: reveal cannot depend on model.
-  const showGenerated=state.source(now)==="generated" && generated.readyState>=2;
-  const src=showGenerated?generated:input;
+  const showOutput=state.source(now)==="generated" && generated.readyState>=2;
+  const src=showOutput?generated:input;
   if(src.readyState>=2){
     ctx.drawImage(src,0,0,stage.width,stage.height);
   }else{
@@ -92,16 +115,14 @@ function render(now){
   }
   renderCount++;
   if(now-lastTick>=1000){
-    stats.textContent="Source affichée : "+(showGenerated?"Japon (IA)":"Réalité (brute)")+
-      " · Rendu écran : "+Math.round(renderCount*1000/(now-lastTick))+" i/s"+
-      " · Frames IA reçues : "+lastFrameCount+" (cumul)"+
-      (state.degraded(now)?" · Flux IA absent ou périmé":"");
-    lastTick=now;renderCount=0;
+    const elapsed=now-lastTick;
+    stats.textContent="Source affichée : "+(!cameraStream?"Aucune":showOutput?"Sortie moteur (contenu non validé)":"Réalité (brute)")+
+      " · Dessin écran : "+Math.round(renderCount*1000/elapsed)+" i/s"+
+      " · Images moteur présentées : "+outputCount+" (cumul session), "+Math.round((outputCount-previousOutputCount)*1000/elapsed)+" i/s"+
+      (state.degraded(now)?" · Sortie moteur absente ou périmée":"");
+    previousOutputCount=outputCount;lastTick=now;renderCount=0;
   }
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);setButtons();
-window.addEventListener("pagehide",()=>{
-  bridge?.stop();
-  cameraStream?.getTracks().forEach(t=>t.stop());
-});
+window.addEventListener("pagehide",stopCamera);
