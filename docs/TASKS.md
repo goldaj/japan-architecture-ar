@@ -20,4 +20,4 @@ Priorités P0 : blocage scientifique immédiat ; P1 : conditionnel/prochaine dé
 | RD-014 | P2 | Contrôle rendu 3D/actifs et styles architecturaux documentés, si besoin démontré | Conditionnel |
 | RD-015 | P2 | Choisir architecture et distribution uniquement après preuves | Non démarré |
 
-Tickets historiques #2, #3, #6, #7 : ancien photo/Lens/offline en tant que livrables, à archiver (non planifiés). Un clip reproductible reste autorisé par E0–E4. Aucun ticket photo ancien à fusionner pour compléter un jalon. Les tickets #9–11 restent ouverts jusqu'à preuve.
+Tickets historiques #2, #3, #6, #7 : ancien photo/Lens/offline en tant que livrables, archivés (fermés non planifiés). Un clip reproductible reste autorisé par E0–E4. Aucun ticket photo ancien à fusionner pour compléter un jalon. Les tickets #9–11 restent ouverts jusqu'à preuve.
