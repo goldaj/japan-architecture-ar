@@ -17,3 +17,8 @@ Livrable cible : vraie visio avec caméra en mouvement, environnement japonais p
 ## Git et continuité
 main = develop en fin de livraison tant qu'aucune prod distincte n'existe. Travail sur develop ou branche temporaire issue de sa tête synchronisée ; intégrer après revue et tests, puis avancer main sans force. Vérifier l'égalité des SHA, sans écraser un changement concurrent. Ne jamais fusionner automatiquement les POC photo archivés, ni supprimer leurs branches/historique.
 Suivre docs/COORDINATION_CODEX.md et journaliser changements, décisions, commandes et blocages. Ne pas inventer de transcription de conversations passées.
+
+
+## Socle commun des agents
+
+Lorsque le référentiel privé du propriétaire est accessible via un accès autorisé ou une installation locale, charger ses instructions et les skills pertinents à une révision approuvée. Les règles locales, autorisations, branches et validations restent prioritaires. Signaler les accès manquants et ne pas publier de contenu privé. Cette intégration ne constitue pas une autorisation de déploiement, d'opération financière ou d'expérimentation.
