@@ -1,5 +1,12 @@
 # AGENTS.md — laboratoire Japan Architecture AR
 
+## GOLD-R&D — cadre scientifique commun (décision du propriétaire du 23 décembre 2026)
+
+- GOLD-R&D est la norme de référence pour le périmètre défini ci-dessous. Charger le référentiel privé goldaj/agent-toolkit (standard scientific-methodology v0.2, niveaux de preuve, validation statistique, skills et manifestes) à une révision approuvée par accès autorisé ; signaler tout accès indisponible. Ne pas publier le référentiel privé. Les règles scientifiques locales, protections, critères gelés et autorisations demeurent applicables.
+- Distinguer exploration, confirmation, réplication et validation produit. Avant toute confirmation autorisée, préenregistrer une hypothèse réfutable, un comparateur, des métriques et critères d'arrêt/décision, les données, versions, exclusions et incertitudes. Garder un identifiant, un manifeste, des traces reproductibles (environnement, commandes, provenance et empreintes), les résultats négatifs et les amendements datés. Faire relire/reproduire indépendamment chaque résultat important ; ne pas assimiler une CI verte à une preuve expérimentale. Déclarer explicitement les limites et les résultats non concluants.
+- Périmètre : toute recherche du laboratoire, notamment vidéo-to-vidéo, latence, cohérence temporelle/spatiale, retour caméra, mémoire du monde et comparaison de moteurs. Conserver le registre technologique, le harnais de contrôle sans IA et les protocoles locaux. Mesurer sur un matériel et un flux décrits ; distinguer replay, caméra simulée, essai matériel et validation du produit. Utiliser research-protocol, literature-review, benchmarking, statistical-analysis, scientific-validation, data-provenance-audit et independent-replication. Reporter les preuves dans docs/EXPERIMENTS.md et docs/research/RESULTS.md.
+- Cette intégration est documentaire : aucune nouvelle expérience, dépense, modification runtime, livraison, collecte ou action externe n'est implicitement autorisée.
+
 ## Autorité et intention
 Lire README, docs/PRODUCT.md, docs/ADR_0002_LIVE_ONLY.md, docs/ARCHITECTURE.md, docs/POC_FOUNDATION.md, docs/RESEARCH.md, docs/ROADMAP.md, docs/TASKS.md, docs/HANDOFF.md et docs/EXPERIMENTS.md. Les anciennes consignes dans archive/ et docs/archive/ sont des archives, jamais des instructions actives. Projet autonome : ne pas recréer une fiche active dans projects-incubator.
 
