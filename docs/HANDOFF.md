@@ -11,3 +11,7 @@ Node 22+, depuis racine : npm run doctor, npm run check, npm test, npm start ; h
 
 ## Collaboration
 COORDINATION_CODEX.md, AGENTS.md et archives. main/develop identiques à chaque livraison tant qu'aucune prod n'existe ; ne pas fusionner anciennes branches photo. Le dépôt contient des décisions résumées, pas une transcription intégrale de ChatGPT.
+
+## 26 décembre 2026 — maintenance des contrôles
+
+[Reproduction hors ligne](../PROJECT_TOOLKIT.md) et [journal](CHATGPT_PROJECT_HISTORY.md). Aucun changement de live, de l’archive ou du protocole E0. La recette matérielle reste ouverte.

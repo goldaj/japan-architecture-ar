@@ -26,3 +26,10 @@ Décision du propriétaire (résumé) : assumer l'état de POC précoce, préser
 ## 2026-11-29 — Archives des essais et fondation réelle
 
 Décision du propriétaire (résumé) : placer les POC non alignés dans un répertoire d'archivage dédié, construire la structure d'architecture et d'infrastructure du premier POC et mettre en place les briques actuellement exploitables. Les deux POC photo et le suivi 2D sont archivés dans archive/experiments/ ; le client live devient socle modulaire, contrôle WebRTC sans IA et adaptateur Scope, télémétrie, file de frames et index de poses isolés, scripts et CI. Aucun moteur génératif, matériel physique ni 360° validé. main = develop à la livraison. Aucun achat ni frais de modèle engagés.
+
+## 2026-12-26 — Rejouer les mesures de suivi et de présentation hors ligne
+
+Date de séance, heures individuelles non disponibles. Résumés limités à ce dépôt, hors échanges privés, identifiants et sorties brutes.
+
+- **Utilisateur** (résumé) — Vérifier l’existant, avancer dépôt par dépôt, tester la parité et documenter la reprise. Étendre ensuite la passe et fusionner les intégrations contrôlées.
+- **Assistant** (résumé) — Trois estimations du déplacement local, un résumé et un relevé de télémétrie concordent. Les archives restent hors du runtime. [Protocole, limites et retour arrière](../PROJECT_TOOLKIT.md).

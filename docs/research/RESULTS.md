@@ -22,3 +22,7 @@ Validation GitHub Actions du commit bf07d97 : [banc caméra](https://github.com/
 - Contrôle local WebRTC, modules de fondation, télémétrie et scripts d'infrastructure implémentés. Le code de mémoire spatiale ne produit aucune pose ni image ; le moteur externe reste non validé. Les chiffres de la littérature ne sont pas des mesures locales.
 
 **Validation F0 :** [workflow du commit 8947467](https://github.com/goldaj/japan-architecture-ar/actions/runs/46291071682), jobs Node et navigateur **success**. 17 modules vérifiés, 13 tests Node passés, 0 échec. Chromium avec caméra simulée a exécuté le transport WebRTC local, le retour brut, l'export de mesures, le retour sûr après absence de Scope et l'arrêt. Ce test n'a pas exercé un vrai moteur IA ou une caméra physique. Vérification des SHA des 26 fichiers de la branche photo procédurale, 24 de la branche photo IA et 5 du banc tracking : correspondance exacte des 55 blobs archivés. Les anciens web/ et tests/ ne sont plus présents à la racine. F1–F5 restent non validés.
+
+## 26 décembre 2026 — contrôle de compatibilité
+
+Trois estimations du déplacement local, un résumé et un relevé de télémétrie concordent. Les archives restent hors du runtime. [Versions et limites](../../PROJECT_TOOLKIT.md). Aucun résultat expérimental ajouté aux jalons.
