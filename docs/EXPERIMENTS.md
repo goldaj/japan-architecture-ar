@@ -40,3 +40,7 @@ VRAM pic / RAM / coût/min / température / croissance mémoire
 sortie réelle ou passthrough / observations / preuve autorisée (locale ou anonymisée)
 verdict stop/go/bloqué / défauts / prochaine action
 ```
+
+## Vérification technique du 26 décembre 2026
+
+[Parité sur entrées synthétiques](../PROJECT_TOOLKIT.md). Ce test de maintenance ne constitue pas un essai E0–E4.
